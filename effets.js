@@ -68,16 +68,21 @@ function dessiner(p, forme) {
 }
 
 const calme = matchMedia("(prefers-reduced-motion: reduce)");
+const VITESSE = 0.35; // plus petit = plus lent
+let avant = 0;
 function animer(t) {
+  // même vitesse sur les écrans à 60, 90 ou 120 images par seconde
+  const pas = Math.min((t - avant) / 16.7, 3) * VITESSE;
+  avant = t;
   ctx.clearRect(0, 0, L, H);
   const [forme, couleur, vx, vy] = effet;
   if (!calme.matches) points.forEach(p => {
-    p.x = (p.x + vx * p.v + Math.sin(t / 900 + p.a) * 0.4 + L + 40) % L;
-    p.y = (p.y + vy * p.v + H) % H;
+    p.x = (p.x + (vx * p.v + Math.sin(t / 2500 + p.a) * 0.4) * pas + L) % L;
+    p.y = (p.y + vy * p.v * pas + H) % H;
     ctx.save();
     ctx.translate(p.x, p.y);
-    if (forme !== "vent") ctx.rotate(p.a + t / 1500 * p.v);
-    ctx.globalAlpha = forme === "etoile" ? 0.3 + 0.5 * Math.abs(Math.sin(t / 700 + p.a)) : 0.6;
+    if (forme !== "vent") ctx.rotate(p.a + t / 4000 * p.v);
+    ctx.globalAlpha = forme === "etoile" ? 0.3 + 0.5 * Math.abs(Math.sin(t / 1800 + p.a)) : 0.6;
     ctx.fillStyle = ctx.strokeStyle = couleur;
     ctx.lineWidth = 1.5;
     dessiner(p, forme);
